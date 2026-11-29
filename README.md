@@ -2,19 +2,27 @@
 
 Mobile-first 3D winter open-world prototype built with Godot 4.3+.
 
-## First development pass
+## Winter surface integration
+- The road surface uses the actual MTA Winter PNG `80c134a56716a49d87677c32b7569d884340a5c2.png` from `paksisoma/mta-winter`.
+- The same source image is currently used on the snowy ground, road shoulders, and hill surfaces. No substitute road or snow image was generated or downloaded from another pack.
+- The road mesh has UV coordinates mapped along its length and across its width.
+- The road, terrain, and shoulder meshes have collision shapes.
+- The source texture is stored at `assets/textures/winter/mta_road_tracks.png`.
+
+Source: https://github.com/paksisoma/mta-winter  
+The source config maps this image hash to San Andreas road texture names including `1linefreewyLOD` and `Tar_1line256HV_LOD`.
+
+## Current prototype
 - Small procedural snowy terrain with rolling hills.
-- Curved asphalt road with snow shoulders and collision.
+- Curved road mesh with the MTA winter road texture.
 - Third-person camera and basic player movement.
 - On-screen virtual joystick and compact status panel.
 - Custom original winter loading screen; no Godot splash screen.
 
-## Asset status — important
-The requested `paksisoma/mta-winter` project is an MTA:SA texture-replacement resource. Its README says it replaces San Andreas textures with image files (about 142 MB); it does not provide road meshes, mountain meshes, or a Godot-ready world. The repository has no clear license file, so its images are not bulk-copied into this project without redistribution permission and conversion checks.
-
-The Winter HD Roads page is a road texture mod for GTA San Andreas, not a 3D road model pack. The current road is a prototype mesh and will be retextured when a permitted source texture is available.
-
-The player visual is explicitly temporary. A properly rigged human character with sourced walk/idle animations has not yet been integrated. This prototype must not be presented as having that finished character until the model and animation files are added.
+## Still incomplete
+- The player visual is temporary; the rigged human character and sourced walk/idle animations are not integrated yet.
+- The map is a first small test area, not a finished open world.
+- The complete MTA texture collection has not yet been imported; this first pass integrates the mapped road texture above.
 
 ## Open
 Open this folder in Godot 4.3 or newer. Main scene: `res://scenes/boot.tscn`.
