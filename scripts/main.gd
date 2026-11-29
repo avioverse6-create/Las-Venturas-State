@@ -2,6 +2,7 @@ extends Node3D
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const HUD_SCENE := preload("res://scenes/mobile_hud.tscn")
+const MTA_WINTER_ROAD := preload("res://assets/textures/winter/mta_road_tracks.png")
 
 func _ready() -> void:
 	_build_environment()
@@ -64,7 +65,7 @@ func _build_terrain() -> void:
 	var mesh := st.commit()
 	var ground := MeshInstance3D.new()
 	ground.mesh = mesh
-	ground.material_override = _snow_material()
+	ground.material_override = _winter_surface_material(0.035)
 	add_child(ground)
 	var body := StaticBody3D.new()
 	var collision := CollisionShape3D.new()
@@ -73,19 +74,29 @@ func _build_terrain() -> void:
 	add_child(body)
 
 func _add_ground_triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+	st.add_uv(Vector2(a.x * 0.035, a.z * 0.035))
 	st.add_vertex(a)
+	st.add_uv(Vector2(b.x * 0.035, b.z * 0.035))
 	st.add_vertex(b)
+	st.add_uv(Vector2(c.x * 0.035, c.z * 0.035))
 	st.add_vertex(c)
 
-func _snow_material() -> StandardMaterial3D:
+func _winter_surface_material(scale_value: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#e4edf2")
-	mat.roughness = 0.96
+	mat.albedo_texture = MTA_WINTER_ROAD
+	mat.albedo_color = Color.WHITE
+	mat.roughness = 0.98
 	mat.metallic = 0.0
+	mat.uv1_scale = Vector3(scale_value, scale_value, 1.0)
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return mat
 
 func _road_x(z: float) -> float:
 	return sin(z * 0.022) * 11.0
+
+func _add_road_vertex(st: SurfaceTool, point: Vector3, uv: Vector2) -> void:
+	st.add_uv(uv)
+	st.add_vertex(point)
 
 func _build_road() -> void:
 	var st := SurfaceTool.new()
@@ -100,17 +111,21 @@ func _build_road() -> void:
 		var b := Vector3(x0 + 4.8, _height(x0,z0) + 0.16, z0)
 		var c := Vector3(x1 + 4.8, _height(x1,z1) + 0.16, z1)
 		var d := Vector3(x1 - 4.8, _height(x1,z1) + 0.16, z1)
-		_add_ground_triangle(st, a, b, c)
-		_add_ground_triangle(st, a, c, d)
+		var u0 := z0 * 0.12
+		var u1 := z1 * 0.12
+		_add_road_vertex(st, a, Vector2(u0, 0.0))
+		_add_road_vertex(st, b, Vector2(u0, 1.0))
+		_add_road_vertex(st, c, Vector2(u1, 1.0))
+		_add_road_vertex(st, a, Vector2(u0, 0.0))
+		_add_road_vertex(st, c, Vector2(u1, 1.0))
+		_add_road_vertex(st, d, Vector2(u1, 0.0))
 	st.generate_normals()
 	var road_mesh := st.commit()
 	var road := MeshInstance3D.new()
 	road.mesh = road_mesh
-	var asphalt := StandardMaterial3D.new()
-	asphalt.albedo_color = Color("#424b52")
-	asphalt.roughness = 0.92
-	road.material_override = asphalt
+	road.material_override = _winter_surface_material(1.0)
 	add_child(road)
+
 	var road_body := StaticBody3D.new()
 	var road_shape := CollisionShape3D.new()
 	road_shape.shape = road_mesh.create_trimesh_shape()
@@ -134,8 +149,13 @@ func _build_road() -> void:
 			_add_ground_triangle(shoulder_st, inner0, outer1, inner1)
 		shoulder_st.generate_normals()
 		shoulder.mesh = shoulder_st.commit()
-		shoulder.material_override = _snow_material()
+		shoulder.material_override = _winter_surface_material(0.035)
 		add_child(shoulder)
+		var shoulder_body := StaticBody3D.new()
+		var shoulder_shape := CollisionShape3D.new()
+		shoulder_shape.shape = shoulder.mesh.create_trimesh_shape()
+		shoulder_body.add_child(shoulder_shape)
+		add_child(shoulder_body)
 
 func _build_hills_and_trees() -> void:
 	for i in range(18):
@@ -181,5 +201,14 @@ func _add_hill(pos: Vector3, size: Vector3) -> void:
 	hill.mesh = sphere
 	hill.position = pos
 	hill.scale = size
-	hill.material_override = _snow_material()
+	hill.material_override = _winter_surface_material(0.035)
 	add_child(hill)
+	var hill_body := StaticBody3D.new()
+	var hill_shape := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 1.0
+	hill_shape.shape = shape
+	hill_shape.scale = size
+	hill_shape.position = pos
+	hill_body.add_child(hill_shape)
+	add_child(hill_body)
