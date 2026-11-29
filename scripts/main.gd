@@ -57,10 +57,10 @@ func _build_terrain() -> void:
 	var span := 190.0
 	for z_i in range(steps):
 		for x_i in range(steps):
-			var x0 := -span * 0.5 + span * float(x_i) / steps
-			var x1 := -span * 0.5 + span * float(x_i + 1) / steps
-			var z0 := -span * 0.5 + span * float(z_i) / steps
-			var z1 := -span * 0.5 + span * float(z_i + 1) / steps
+			var x0: float = -span * 0.5 + span * float(x_i) / float(steps)
+			var x1: float = -span * 0.5 + span * float(x_i + 1) / float(steps)
+			var z0: float = -span * 0.5 + span * float(z_i) / float(steps)
+			var z1: float = -span * 0.5 + span * float(z_i + 1) / float(steps)
 			_add_ground_triangle(st, Vector3(x0, _height(x0,z0), z0), Vector3(x1, _height(x1,z0), z0), Vector3(x1, _height(x1,z1), z1))
 			_add_ground_triangle(st, Vector3(x0, _height(x0,z0), z0), Vector3(x1, _height(x1,z1), z1), Vector3(x0, _height(x0,z1), z1))
 	st.generate_normals()
@@ -247,7 +247,7 @@ func _build_hills_and_trees() -> void:
 			var x := side * (24.0 + float((i * 13) % 17))
 			_add_pine(Vector3(x, _height(x,z), z), 2.2 + float(i % 4) * 0.45)
 	for i in range(8):
-		var x := -78.0 + float(i) * 22.0
+		var x: float = -78.0 + float(i) * 22.0
 		var z := -86.0 if i % 2 == 0 else 86.0
 		_add_hill(Vector3(x, _height(x,z) - 1.0, z), Vector3(16.0, 10.0 + float(i % 3) * 3.0, 18.0))
 
