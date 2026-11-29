@@ -3,6 +3,8 @@ extends Node3D
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const HUD_SCENE := preload("res://scenes/mobile_hud.tscn")
 const MTA_WINTER_ROAD := preload("res://assets/textures/winter/mta_road_tracks.png")
+const MTA_WINTER_GRAVEL := preload("res://assets/textures/winter/mta_winter_gravel.png")
+const MTA_WINTER_FENCE := preload("res://assets/textures/winter/mta_winter_fence.png")
 
 func _ready() -> void:
 	_build_environment()
@@ -65,7 +67,7 @@ func _build_terrain() -> void:
 	var mesh := st.commit()
 	var ground := MeshInstance3D.new()
 	ground.mesh = mesh
-	ground.material_override = _winter_surface_material(0.035)
+	ground.material_override = _winter_gravel_material(0.045)
 	add_child(ground)
 	var body := StaticBody3D.new()
 	var collision := CollisionShape3D.new()
@@ -149,13 +151,50 @@ func _build_road() -> void:
 			_add_ground_triangle(shoulder_st, inner0, outer1, inner1)
 		shoulder_st.generate_normals()
 		shoulder.mesh = shoulder_st.commit()
-		shoulder.material_override = _winter_surface_material(0.035)
+		shoulder.material_override = _winter_gravel_material(0.045)
 		add_child(shoulder)
 		var shoulder_body := StaticBody3D.new()
 		var shoulder_shape := CollisionShape3D.new()
 		shoulder_shape.shape = shoulder.mesh.create_trimesh_shape()
 		shoulder_body.add_child(shoulder_shape)
 		add_child(shoulder_body)
+	_build_roadside_fences(segments)
+
+func _winter_gravel_material(scale_value: float) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = MTA_WINTER_GRAVEL
+	mat.roughness = 1.0
+	mat.uv1_scale = Vector3(scale_value, scale_value, 1.0)
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return mat
+
+func _build_roadside_fences(segments: int) -> void:
+	var fence_mat := StandardMaterial3D.new()
+	fence_mat.albedo_texture = MTA_WINTER_FENCE
+	fence_mat.roughness = 0.92
+	fence_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	fence_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	for side in [-1.0, 1.0]:
+		for i in range(0, segments, 12):
+			var z0 := -92.0 + 184.0 * float(i) / segments
+			var z1 := -92.0 + 184.0 * float(mini(i + 12, segments)) / segments
+			var x0 := _road_x(z0) + side * 7.2
+			var x1 := _road_x(z1) + side * 7.2
+			var y0 := _height(x0, z0) + 0.2
+			var y1 := _height(x1, z1) + 0.2
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			st.set_material(fence_mat)
+			st.add_uv(Vector2(0, 0.0)); st.add_vertex(Vector3(x0, y0, z0))
+			st.add_uv(Vector2(1, 0.0)); st.add_vertex(Vector3(x1, y1, z1))
+			st.add_uv(Vector2(1, 0.34)); st.add_vertex(Vector3(x1, y1 + 1.25, z1))
+			st.add_uv(Vector2(0, 0.0)); st.add_vertex(Vector3(x0, y0, z0))
+			st.add_uv(Vector2(1, 0.34)); st.add_vertex(Vector3(x1, y1 + 1.25, z1))
+			st.add_uv(Vector2(0, 0.34)); st.add_vertex(Vector3(x0, y0 + 1.25, z0))
+			st.generate_normals()
+			var panel := MeshInstance3D.new()
+			panel.mesh = st.commit()
+			add_child(panel)
 
 func _build_hills_and_trees() -> void:
 	for i in range(18):
