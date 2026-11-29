@@ -25,6 +25,16 @@ func _build_hud() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(root)
 
+	look_area = Control.new()
+	look_area.name = "CameraLookArea"
+	look_area.anchor_left = 0.5
+	look_area.anchor_right = 1.0
+	look_area.anchor_top = 0.0
+	look_area.anchor_bottom = 1.0
+	look_area.mouse_filter = Control.MOUSE_FILTER_STOP
+	look_area.gui_input.connect(_on_look_input)
+	root.add_child(look_area)
+
 	var panel := Panel.new()
 	panel.name = "StatusPanel"
 	panel.position = Vector2(-206, 22)
