@@ -12,7 +12,7 @@ on:
       - "assets/**"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   export-apk:
@@ -87,3 +87,13 @@ jobs:
           path: build/LasVenturasState-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish direct APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-test-0.1.0
+          name: Las Venturas State Android Test 0.1.0
+          draft: false
+          prerelease: true
+          make_latest: false
+          files: build/LasVenturasState-debug.apk
