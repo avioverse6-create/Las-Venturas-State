@@ -106,13 +106,13 @@ func _load_external_animations() -> void:
 	directory.list_dir_end()
 
 func _animation_state_from_name(file_name: String) -> String:
-	if file_name.contains("idle") or file_name.contains("stand"):
+	if file_name.contains("idle_relaxed"):
 		return "idle"
-	if file_name.contains("walk"):
+	if file_name.contains("walk_forwards"):
 		return "walk"
-	if file_name.contains("run") or file_name.contains("sprint"):
+	if file_name.contains("run_sprint"):
 		return "run"
-	if file_name.contains("jump") or file_name.contains("takeoff"):
+	if file_name.contains("jump_in_the_air"):
 		return "jump"
 	return ""
 
