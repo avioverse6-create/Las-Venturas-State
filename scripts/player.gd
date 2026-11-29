@@ -1,8 +1,10 @@
 extends CharacterBody3D
 
 @export var walk_speed := 5.2
+@export var sprint_speed := 8.0
 @export var acceleration := 18.0
 @export var gravity := 19.0
+@export var jump_velocity := 7.0
 var hud: Node
 
 func _ready() -> void:
@@ -75,13 +77,20 @@ func _physics_process(delta: float) -> void:
 	var forward := -global_transform.basis.z
 	var right := global_transform.basis.x
 	var direction := (right * move.x + forward * -move.y).normalized()
-	var target := direction * walk_speed
+	var active_speed := walk_speed
+	if hud and hud.has_method("is_sprint_active") and hud.is_sprint_active():
+		active_speed = sprint_speed
+	var target := direction * active_speed
 	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target.z, acceleration * delta)
+
 	if not is_on_floor():
 		velocity.y -= gravity * delta
+	elif hud and hud.has_method("consume_jump_request") and hud.consume_jump_request():
+		velocity.y = jump_velocity
 	else:
 		velocity.y = -0.15
+
+	move_and_slide()
 	if direction.length() > 0.08:
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 9.0)
-	move_and_slide()
