@@ -2,30 +2,36 @@
 
 Mobile-first 3D winter open-world prototype built with Godot 4.3+.
 
-## Winter surface integration
-- The road surface uses the actual MTA Winter PNG `80c134a56716a49d87677c32b7569d884340a5c2.png` from `paksisoma/mta-winter`.
-- The same source image is currently used on the snowy ground, road shoulders, and hill surfaces. No substitute road or snow image was generated or downloaded from another pack.
-- The road mesh has UV coordinates mapped along its length and across its width.
-- The road, terrain, and shoulder meshes have collision shapes.
-- The source texture is stored at `assets/textures/winter/mta_road_tracks.png`.
+## Imported winter textures
+All image textures currently used for the winter road test area are original PNGs from `paksisoma/mta-winter`:
 
-Source: https://github.com/paksisoma/mta-winter  
-The source config maps this image hash to San Andreas road texture names including `1linefreewyLOD` and `Tar_1line256HV_LOD`.
+| Local file | Source image hash | Current use |
+|---|---|---|
+| `assets/textures/winter/mta_road_tracks.png` | `80c134a56716a49d87677c32b7569d884340a5c2` | Main road surface with snowy tire tracks |
+| `assets/textures/winter/mta_winter_gravel.png` | `59f624e9c6f0f5995587aaab23b4bbc730b2a714` | Terrain, road shoulders and hills |
+| `assets/textures/winter/mta_winter_fence.png` | `565a2e33fcab220b2fa585e34a978cb48b638dc5` | Roadside fence panels |
+| `assets/textures/winter/mta_winter_rail.png` | `8afd58b2005121242f1acdba69503bba9539b44b` | Imported original metal/rail texture; not yet mapped onto a mesh |
 
-## Current prototype
-- Small procedural snowy terrain with rolling hills.
-- Curved road mesh with the MTA winter road texture.
+No outside image pack or generated substitute is used for these surfaces.
+
+## First map pass
+- Small rolling snowy terrain.
+- Curved road mesh with UV mapping.
+- Road, terrain, shoulders and roadside barriers have collision.
 - Third-person camera and basic player movement.
-- On-screen virtual joystick and compact status panel.
-- Custom original winter loading screen; no Godot splash screen.
+- Mobile joystick and compact status HUD.
+- Custom winter loading screen instead of the default Godot splash.
 
 ## Still incomplete
-- The player visual is temporary; the rigged human character and sourced walk/idle animations are not integrated yet.
-- The map is a first small test area, not a finished open world.
-- The complete MTA texture collection has not yet been imported; this first pass integrates the mapped road texture above.
+- Player is currently a temporary placeholder; the rigged human and sourced walk/idle animations are not integrated yet.
+- The full MTA winter image collection has not been imported or classified yet.
+- This is a first test area, not the finished open world.
+- The project has not yet been run in Godot or validated on an Android device.
 
 ## Open
 Open this folder in Godot 4.3 or newer. Main scene: `res://scenes/boot.tscn`.
 
 ## Android
-Godot's Android export templates and Android SDK/JDK are required to export an APK. GitHub stores the source project; it does not itself run the game on a phone.
+Godot Android export templates and Android SDK/JDK are required to export an APK. GitHub stores the source project; it does not itself run the game on a phone.
+
+Source texture repository: https://github.com/paksisoma/mta-winter
