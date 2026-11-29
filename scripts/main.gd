@@ -108,8 +108,8 @@ func _build_road() -> void:
 	for i in range(segments):
 		var z0 := -92.0 + 184.0 * float(i) / segments
 		var z1 := -92.0 + 184.0 * float(i + 1) / segments
-		var x0 := _road_x(z0)
-		var x1 := _road_x(z1)
+		var x0: float = _road_x(z0)
+		var x1: float = _road_x(z1)
 		var a := Vector3(x0 - 4.8, _height(x0,z0) + 0.16, z0)
 		var b := Vector3(x0 + 4.8, _height(x0,z0) + 0.16, z0)
 		var c := Vector3(x1 + 4.8, _height(x1,z1) + 0.16, z1)
@@ -142,8 +142,8 @@ func _build_road() -> void:
 		for i in range(segments):
 			var z0 := -92.0 + 184.0 * float(i) / segments
 			var z1 := -92.0 + 184.0 * float(i + 1) / segments
-			var x0 := _road_x(z0)
-			var x1 := _road_x(z1)
+			var x0: float = _road_x(z0)
+			var x1: float = _road_x(z1)
 			var inner0 := Vector3(x0 + side * 4.8, _height(x0,z0) + 0.19, z0)
 			var outer0 := Vector3(x0 + side * 6.1, _height(x0,z0) + 0.19, z0)
 			var inner1 := Vector3(x1 + side * 4.8, _height(x1,z1) + 0.19, z1)
@@ -213,8 +213,8 @@ func _build_roadside_fences(segments: int) -> void:
 		for i in range(0, segments, 12):
 			var z0 := -92.0 + 184.0 * float(i) / segments
 			var z1 := -92.0 + 184.0 * float(mini(i + 12, segments)) / segments
-			var x0 := _road_x(z0) + side * 8.15
-			var x1 := _road_x(z1) + side * 8.15
+			var x0: float = _road_x(z0) + side * 8.15
+			var x1: float = _road_x(z1) + side * 8.15
 			var y0 := _height(x0, z0) + 0.2
 			var y1 := _height(x1, z1) + 0.2
 			var st := SurfaceTool.new()
@@ -244,7 +244,7 @@ func _build_hills_and_trees() -> void:
 	for i in range(18):
 		var z := -82.0 + float(i) * 9.2
 		for side in [-1.0, 1.0]:
-			var x := side * (24.0 + float((i * 13) % 17))
+			var x: float = side * (24.0 + float((i * 13) % 17))
 			_add_pine(Vector3(x, _height(x,z), z), 2.2 + float(i % 4) * 0.45)
 	for i in range(8):
 		var x: float = -78.0 + float(i) * 22.0
