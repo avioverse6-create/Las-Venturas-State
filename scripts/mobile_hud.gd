@@ -1,14 +1,14 @@
 extends CanvasLayer
 
 var move_vector := Vector2.ZERO
-var joystick_center := Vector2.ZERO
-var joystick_radius := 76.0
 var joystick_active := false
 var joystick_touch := -1
 var joystick: Control
 var money_label: Label
 var health_fill: ColorRect
 var armor_fill: ColorRect
+var jump_requested := false
+var sprint_active := false
 
 func _ready() -> void:
 	_build_hud()
@@ -72,21 +72,53 @@ func _build_hud() -> void:
 	joystick.gui_input.connect(_on_joystick_input)
 	root.add_child(joystick)
 
-	var action := Button.new()
-	action.text = "ДЕЙСТВИЕ"
-	action.position = Vector2(-142, -104)
-	action.anchor_left = 1.0
-	action.anchor_right = 1.0
-	action.anchor_top = 1.0
-	action.anchor_bottom = 1.0
-	action.size = Vector2(112, 54)
-	action.add_theme_font_size_override("font_size", 11)
-	action.add_theme_stylebox_override("normal", _button_style())
-	action.add_theme_stylebox_override("pressed", _button_style(Color("#526d80")))
-	root.add_child(action)
+	var jump_button := Button.new()
+	jump_button.text = "ПРЫЖОК"
+	jump_button.position = Vector2(-142, -112)
+	jump_button.anchor_left = 1.0
+	jump_button.anchor_right = 1.0
+	jump_button.anchor_top = 1.0
+	jump_button.anchor_bottom = 1.0
+	jump_button.size = Vector2(112, 52)
+	jump_button.add_theme_font_size_override("font_size", 11)
+	jump_button.add_theme_stylebox_override("normal", _button_style())
+	jump_button.add_theme_stylebox_override("pressed", _button_style(Color("#526d80")))
+	jump_button.button_down.connect(_on_jump_down)
+	root.add_child(jump_button)
+
+	var sprint_button := Button.new()
+	sprint_button.text = "БЕГ"
+	sprint_button.position = Vector2(-142, -174)
+	sprint_button.anchor_left = 1.0
+	sprint_button.anchor_right = 1.0
+	sprint_button.anchor_top = 1.0
+	sprint_button.anchor_bottom = 1.0
+	sprint_button.size = Vector2(112, 48)
+	sprint_button.add_theme_font_size_override("font_size", 11)
+	sprint_button.add_theme_stylebox_override("normal", _button_style())
+	sprint_button.add_theme_stylebox_override("pressed", _button_style(Color("#526d80")))
+	sprint_button.button_down.connect(_on_sprint_down)
+	sprint_button.button_up.connect(_on_sprint_up)
+	root.add_child(sprint_button)
+
+func _on_jump_down() -> void:
+	jump_requested = true
+
+func _on_sprint_down() -> void:
+	sprint_active = true
+
+func _on_sprint_up() -> void:
+	sprint_active = false
+
+func consume_jump_request() -> bool:
+	var requested := jump_requested
+	jump_requested = false
+	return requested
+
+func is_sprint_active() -> bool:
+	return sprint_active
 
 func _layout_hud() -> void:
-	queue_redraw()
 	if joystick:
 		joystick.queue_redraw()
 
