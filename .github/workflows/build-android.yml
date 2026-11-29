@@ -78,7 +78,6 @@ jobs:
       - name: Verify APK
         run: |
           test -s build/LasVenturasState-debug.apk
-          file build/LasVenturasState-debug.apk
           ls -lh build/LasVenturasState-debug.apk
 
       - name: Upload APK
