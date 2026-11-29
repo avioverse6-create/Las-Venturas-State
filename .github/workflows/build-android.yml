@@ -34,28 +34,33 @@ jobs:
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
           cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
           JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
-          ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
+          # Do not use the old Debian SDK in /usr/lib/android-sdk.
+          # Godot 4.3 requires the Android 34 toolchain listed in its docs.
+          ANDROID_HOME="$HOME/android-sdk"
+          mkdir -p "$ANDROID_HOME"
           test -x "$JAVA_HOME/bin/java"
-          test -d "$ANDROID_HOME"
-          SDKMANAGER="$(find "$ANDROID_HOME" -type f -name sdkmanager -print -quit)"
+          SDKMANAGER="$(find /usr/lib/android-sdk -type f -name sdkmanager -print -quit)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
-          # The base CI image contains a broken, partial 33.0.2 directory.
-          # Remove it and force sdkmanager to unpack a clean SDK package.
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --uninstall "build-tools;33.0.2" || true
-          rm -rf "$ANDROID_HOME/build-tools/33.0.2"
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-33" "build-tools;33.0.2"
-          test -x "$ANDROID_HOME/build-tools/33.0.2/aapt"
-          test -x "$ANDROID_HOME/build-tools/33.0.2/aapt2"
-          test -x "$ANDROID_HOME/build-tools/33.0.2/zipalign"
-          test -x "$ANDROID_HOME/build-tools/33.0.2/apksigner"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "cmdline-tools;latest" \
+            "cmake;3.10.2.4988404" \
+            "ndk;23.2.8568313"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/aapt"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/aapt2"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/zipalign"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          test -d "$ANDROID_HOME/platforms/android-34"
+          test -d "$ANDROID_HOME/ndk/23.2.8568313"
           echo "=== SDK installed packages ==="
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --list_installed || true
-          echo "=== SDK directories ==="
-          find "$ANDROID_HOME" -maxdepth 3 -type d | sort | head -100
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --list_installed
           echo "=== Build tools package ==="
-          ls -la "$ANDROID_HOME/build-tools" || true
-          ls -la "$ANDROID_HOME/platforms" || true
+          ls -la "$ANDROID_HOME/build-tools/34.0.0"
+          export ANDROID_HOME ANDROID_SDK_ROOT="$ANDROID_HOME"
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_HOME" "$ANDROID_HOME" > "$HOME/.config/godot/editor_settings-4.tres"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           echo "JAVA_HOME=$JAVA_HOME"
