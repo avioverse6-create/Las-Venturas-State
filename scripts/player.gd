@@ -5,20 +5,84 @@ extends CharacterBody3D
 @export var acceleration := 18.0
 @export var gravity := 19.0
 @export var jump_velocity := 7.0
+@export_file("*.glb", "*.gltf", "*.tscn") var character_model_path := "res://assets/characters/player.glb"
+
 var hud: Node
+var visual_root: Node3D
+var animation_player: AnimationPlayer
+var animation_names := {"idle": "", "walk": "", "run": "", "jump": ""}
+var current_animation := ""
 
 func _ready() -> void:
 	add_to_group("player")
-	_build_temporary_visual()
+	_build_character()
 	_build_camera()
 
 func set_hud(value: Node) -> void:
 	hud = value
 
+func _build_character() -> void:
+	var collision := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.36
+	shape.height = 1.9
+	collision.shape = shape
+	collision.position.y = 0.95
+	add_child(collision)
+
+	visual_root = Node3D.new()
+	visual_root.name = "CharacterVisual"
+	add_child(visual_root)
+
+	if ResourceLoader.exists(character_model_path):
+		var packed := load(character_model_path) as PackedScene
+		if packed:
+			var model := packed.instantiate()
+			visual_root.add_child(model)
+			animation_player = _find_animation_player(model)
+			if animation_player:
+				_map_animations()
+			return
+
+	_build_temporary_visual()
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found:
+			return found
+	return null
+
+func _map_animations() -> void:
+	if not animation_player:
+		return
+	for anim_name in animation_player.get_animation_list():
+		var key := anim_name.to_lower()
+		if animation_names["idle"] == "" and (key.contains("idle") or key.contains("stand")):
+			animation_names["idle"] = anim_name
+		elif animation_names["walk"] == "" and key.contains("walk"):
+			animation_names["walk"] = anim_name
+		elif animation_names["run"] == "" and (key.contains("run") or key.contains("sprint")):
+			animation_names["run"] = anim_name
+		elif animation_names["jump"] == "" and (key.contains("jump") or key.contains("takeoff")):
+			animation_names["jump"] = anim_name
+
+func _play_animation(state: String) -> void:
+	if not animation_player:
+		return
+	var chosen: String = animation_names.get(state, "")
+	if chosen == "" and state == "run":
+		chosen = animation_names["walk"]
+	if chosen == "" and state == "jump":
+		chosen = animation_names["idle"]
+	if chosen == "" or chosen == current_animation:
+		return
+	current_animation = chosen
+	animation_player.play(chosen)
+
 func _build_temporary_visual() -> void:
-	var visual := Node3D.new()
-	visual.name = "TEMPORARY_PLACEHOLDER"
-	add_child(visual)
 	var torso := MeshInstance3D.new()
 	var torso_mesh := CapsuleMesh.new()
 	torso_mesh.radius = 0.34
@@ -28,7 +92,8 @@ func _build_temporary_visual() -> void:
 	var coat := StandardMaterial3D.new()
 	coat.albedo_color = Color("#263747")
 	torso.material_override = coat
-	visual.add_child(torso)
+	visual_root.add_child(torso)
+
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.24
@@ -38,15 +103,7 @@ func _build_temporary_visual() -> void:
 	var skin := StandardMaterial3D.new()
 	skin.albedo_color = Color("#9babb4")
 	head.material_override = skin
-	visual.add_child(head)
-
-	var collision := CollisionShape3D.new()
-	var shape := CapsuleShape3D.new()
-	shape.radius = 0.36
-	shape.height = 1.9
-	collision.shape = shape
-	collision.position.y = 0.95
-	add_child(collision)
+	visual_root.add_child(head)
 
 func _build_camera() -> void:
 	var pivot := Node3D.new()
@@ -77,9 +134,8 @@ func _physics_process(delta: float) -> void:
 	var forward := -global_transform.basis.z
 	var right := global_transform.basis.x
 	var direction := (right * move.x + forward * -move.y).normalized()
-	var active_speed := walk_speed
-	if hud and hud.has_method("is_sprint_active") and hud.is_sprint_active():
-		active_speed = sprint_speed
+	var sprinting := hud and hud.has_method("is_sprint_active") and hud.is_sprint_active()
+	var active_speed := sprint_speed if sprinting else walk_speed
 	var target := direction * active_speed
 	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target.z, acceleration * delta)
@@ -97,3 +153,10 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if direction.length() > 0.08:
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 9.0)
+
+	if not is_on_floor():
+		_play_animation("jump")
+	elif direction.length() > 0.08:
+		_play_animation("run" if sprinting else "walk")
+	else:
+		_play_animation("idle")
