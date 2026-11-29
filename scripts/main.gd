@@ -159,6 +159,7 @@ func _build_road() -> void:
 		shoulder_shape.shape = shoulder.mesh.create_trimesh_shape()
 		shoulder_body.add_child(shoulder_shape)
 		add_child(shoulder_body)
+	_build_snowbanks(segments)
 	_build_roadside_fences(segments)
 
 func _winter_gravel_material(scale_value: float) -> StandardMaterial3D:
@@ -168,6 +169,39 @@ func _winter_gravel_material(scale_value: float) -> StandardMaterial3D:
 	mat.uv1_scale = Vector3(scale_value, scale_value, 1.0)
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return mat
+
+
+func _build_snowbanks(segments: int) -> void:
+	# Raised snow shoulders keep the road visually separated from the terrain.
+	for side in [-1.0, 1.0]:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in range(segments):
+			var z0 := -92.0 + 184.0 * float(i) / segments
+			var z1 := -92.0 + 184.0 * float(i + 1) / segments
+			var rx0 := _road_x(z0)
+			var rx1 := _road_x(z1)
+			var inner0 := Vector3(rx0 + side * 6.0, _height(rx0 + side * 6.0, z0) + 0.18, z0)
+			var crest0 := Vector3(rx0 + side * 6.75, _height(rx0 + side * 6.75, z0) + 0.72, z0)
+			var outer0 := Vector3(rx0 + side * 7.55, _height(rx0 + side * 7.55, z0) + 0.08, z0)
+			var inner1 := Vector3(rx1 + side * 6.0, _height(rx1 + side * 6.0, z1) + 0.18, z1)
+			var crest1 := Vector3(rx1 + side * 6.75, _height(rx1 + side * 6.75, z1) + 0.72, z1)
+			var outer1 := Vector3(rx1 + side * 7.55, _height(rx1 + side * 7.55, z1) + 0.08, z1)
+			_add_ground_triangle(st, inner0, crest0, crest1)
+			_add_ground_triangle(st, inner0, crest1, inner1)
+			_add_ground_triangle(st, crest0, outer0, outer1)
+			_add_ground_triangle(st, crest0, outer1, crest1)
+		st.generate_normals()
+		var bank_mesh := st.commit()
+		var bank := MeshInstance3D.new()
+		bank.mesh = bank_mesh
+		bank.material_override = _winter_gravel_material(0.06)
+		add_child(bank)
+		var bank_body := StaticBody3D.new()
+		var bank_collision := CollisionShape3D.new()
+		bank_collision.shape = bank_mesh.create_trimesh_shape()
+		bank_body.add_child(bank_collision)
+		add_child(bank_body)
 
 func _build_roadside_fences(segments: int) -> void:
 	var fence_mat := StandardMaterial3D.new()
@@ -179,8 +213,8 @@ func _build_roadside_fences(segments: int) -> void:
 		for i in range(0, segments, 12):
 			var z0 := -92.0 + 184.0 * float(i) / segments
 			var z1 := -92.0 + 184.0 * float(mini(i + 12, segments)) / segments
-			var x0 := _road_x(z0) + side * 7.2
-			var x1 := _road_x(z1) + side * 7.2
+			var x0 := _road_x(z0) + side * 8.15
+			var x1 := _road_x(z1) + side * 8.15
 			var y0 := _height(x0, z0) + 0.2
 			var y1 := _height(x1, z1) + 0.2
 			var st := SurfaceTool.new()
