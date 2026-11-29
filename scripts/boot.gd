@@ -2,8 +2,7 @@ extends Control
 
 var elapsed := 0.0
 var progress := 0.0
-var title_label: Label
-var status_label: Label
+var progress_bar: ProgressBar
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -33,33 +32,27 @@ func _build_screen() -> void:
 	content.add_theme_constant_override("separation", 14)
 	add_child(content)
 
-	title_label = Label.new()
-	title_label.text = "LAS VENTURAS STATE"
-	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_font_size_override("font_size", 30)
-	title_label.add_theme_color_override("font_color", Color.WHITE)
-	content.add_child(title_label)
+	var title := Label.new()
+	title.text = "LAS VENTURAS STATE"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", Color.WHITE)
+	content.add_child(title)
 
-	status_label = Label.new()
-	status_label.text = "ЗАГРУЗКА ЗИМНЕГО МИРА"
-	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.add_theme_font_size_override("font_size", 12)
-	status_label.add_theme_color_override("font_color", Color("#d6e5f1"))
-	content.add_child(status_label)
+	var status := Label.new()
+	status.text = "ЗАГРУЗКА ЗИМНЕГО МИРА"
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.add_theme_font_size_override("font_size", 12)
+	status.add_theme_color_override("font_color", Color("#d6e5f1"))
+	content.add_child(status)
 
-	var bar_bg := Panel.new()
-	bar_bg.custom_minimum_size = Vector2(240, 5)
-	bar_bg.add_theme_stylebox_override("panel", _flat_style(Color(1, 1, 1, 0.22), 4))
-	content.add_child(bar_bg)
-	var bar := ProgressBar.new()
-	bar.name = "Progress"
-	bar.custom_minimum_size = Vector2(240, 5)
-	bar.show_percentage = false
-	bar.max_value = 100
-	bar.add_theme_stylebox_override("background", _flat_style(Color(1, 1, 1, 0.15), 4))
-	bar.add_theme_stylebox_override("fill", _flat_style(Color("#e8f4ff"), 4))
-	bar_bg.add_child(bar)
-	bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	progress_bar = ProgressBar.new()
+	progress_bar.custom_minimum_size = Vector2(240, 6)
+	progress_bar.show_percentage = false
+	progress_bar.max_value = 100
+	progress_bar.add_theme_stylebox_override("background", _flat_style(Color(1, 1, 1, 0.16), 4))
+	progress_bar.add_theme_stylebox_override("fill", _flat_style(Color("#e8f4ff"), 4))
+	content.add_child(progress_bar)
 
 func _flat_style(color: Color, radius: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -70,28 +63,27 @@ func _flat_style(color: Color, radius: int) -> StyleBoxFlat:
 	style.corner_radius_bottom_right = radius
 	return style
 
-func _draw_winter_art(_control: Control) -> void:
+func _draw_winter_art(control: Control) -> void:
 	var size := get_viewport_rect().size
 	var horizon := size.y * 0.61
-	_control.draw_rect(Rect2(Vector2.ZERO, size), Color("#263d50"))
-	_control.draw_colored_polygon(PackedVector2Array([
+	control.draw_rect(Rect2(Vector2.ZERO, size), Color("#263d50"))
+	control.draw_colored_polygon(PackedVector2Array([
 		Vector2(0, horizon + 40), Vector2(size.x * 0.18, size.y * 0.29),
 		Vector2(size.x * 0.37, horizon + 10), Vector2(size.x * 0.57, size.y * 0.22),
 		Vector2(size.x * 0.77, horizon + 8), Vector2(size.x, size.y * 0.34),
 		Vector2(size.x, size.y), Vector2(0, size.y)
 	]), Color("#d8e6ee"))
-	_control.draw_colored_polygon(PackedVector2Array([
+	control.draw_colored_polygon(PackedVector2Array([
 		Vector2(0, horizon + 75), Vector2(size.x * 0.23, size.y * 0.45),
 		Vector2(size.x * 0.43, horizon + 45), Vector2(size.x * 0.69, size.y * 0.42),
 		Vector2(size.x, horizon + 25), Vector2(size.x, size.y), Vector2(0, size.y)
 	]), Color("#a9c1d0"))
-	_control.draw_rect(Rect2(0, horizon + 120, size.x, size.y - horizon), Color("#e7eef2"))
+	control.draw_rect(Rect2(0, horizon + 120, size.x, size.y - horizon), Color("#e7eef2"))
 
 func _process(delta: float) -> void:
 	elapsed += delta
 	progress = minf(100.0, progress + delta * 62.0)
-	var bar := get_node_or_null("VBoxContainer/Progress") as ProgressBar
-	if bar:
-		bar.value = progress
+	if is_instance_valid(progress_bar):
+		progress_bar.value = progress
 	if elapsed > 1.8:
 		get_tree().change_scene_to_file("res://scenes/main.tscn")
