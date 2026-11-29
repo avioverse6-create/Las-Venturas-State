@@ -4,8 +4,6 @@ extends CharacterBody3D
 @export var acceleration := 18.0
 @export var gravity := 19.0
 var hud: Node
-var camera_yaw := 0.0
-var camera_pitch := -12.0
 
 func _ready() -> void:
 	add_to_group("player")
@@ -25,9 +23,9 @@ func _build_temporary_visual() -> void:
 	torso_mesh.height = 1.05
 	torso.mesh = torso_mesh
 	torso.position.y = 1.12
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color("#9babb4")
-	torso.material_override = skin
+	var coat := StandardMaterial3D.new()
+	coat.albedo_color = Color("#263747")
+	torso.material_override = coat
 	visual.add_child(torso)
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
@@ -35,11 +33,10 @@ func _build_temporary_visual() -> void:
 	head_mesh.height = 0.48
 	head.mesh = head_mesh
 	head.position.y = 1.88
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color("#9babb4")
 	head.material_override = skin
 	visual.add_child(head)
-	var coat := StandardMaterial3D.new()
-	coat.albedo_color = Color("#263747")
-	torso.material_override = coat
 
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
@@ -65,13 +62,13 @@ func _physics_process(delta: float) -> void:
 	var move := Vector2.ZERO
 	if hud and hud.has_method("get_move_vector"):
 		move = hud.get_move_vector()
-	if Input.is_action_pressed("move_left"):
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
 		move.x -= 1.0
-	if Input.is_action_pressed("move_right"):
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
 		move.x += 1.0
-	if Input.is_action_pressed("move_forward"):
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
 		move.y -= 1.0
-	if Input.is_action_pressed("move_back"):
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
 		move.y += 1.0
 	move = move.limit_length(1.0)
 
