@@ -187,7 +187,7 @@ func _physics_process(delta: float) -> void:
 	var forward := -global_transform.basis.z
 	var right := global_transform.basis.x
 	var direction := (right * move.x + forward * -move.y).normalized()
-	var sprinting := hud != null and hud.has_method("is_sprint_active") and hud.is_sprint_active()
+	var sprinting: bool = hud != null and hud.has_method("is_sprint_active") and bool(hud.is_sprint_active())
 	var active_speed := sprint_speed if sprinting else walk_speed
 	var target := direction * active_speed
 	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
