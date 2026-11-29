@@ -195,6 +195,15 @@ func _build_roadside_fences(segments: int) -> void:
 			var panel := MeshInstance3D.new()
 			panel.mesh = st.commit()
 			add_child(panel)
+			var fence_body := StaticBody3D.new()
+			var fence_collision := CollisionShape3D.new()
+			var fence_box := BoxShape3D.new()
+			fence_box.size = Vector3(0.16, 1.25, Vector2(x1 - x0, z1 - z0).length())
+			fence_collision.shape = fence_box
+			fence_collision.position = Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5 + 0.62, (z0 + z1) * 0.5)
+			fence_collision.rotation.y = atan2(x1 - x0, z1 - z0)
+			fence_body.add_child(fence_collision)
+			add_child(fence_body)
 
 func _build_hills_and_trees() -> void:
 	for i in range(18):
