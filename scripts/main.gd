@@ -76,12 +76,13 @@ func _build_terrain() -> void:
 	add_child(body)
 
 func _add_ground_triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+	# Clockwise vertex order as seen from above gives upward-facing normals.
 	st.add_uv(Vector2(a.x * 0.035, a.z * 0.035))
 	st.add_vertex(a)
-	st.add_uv(Vector2(b.x * 0.035, b.z * 0.035))
-	st.add_vertex(b)
 	st.add_uv(Vector2(c.x * 0.035, c.z * 0.035))
 	st.add_vertex(c)
+	st.add_uv(Vector2(b.x * 0.035, b.z * 0.035))
+	st.add_vertex(b)
 
 func _winter_surface_material(scale_value: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -116,11 +117,11 @@ func _build_road() -> void:
 		var u0 := z0 * 0.12
 		var u1 := z1 * 0.12
 		_add_road_vertex(st, a, Vector2(u0, 0.0))
+		_add_road_vertex(st, c, Vector2(u1, 1.0))
 		_add_road_vertex(st, b, Vector2(u0, 1.0))
-		_add_road_vertex(st, c, Vector2(u1, 1.0))
 		_add_road_vertex(st, a, Vector2(u0, 0.0))
-		_add_road_vertex(st, c, Vector2(u1, 1.0))
 		_add_road_vertex(st, d, Vector2(u1, 0.0))
+		_add_road_vertex(st, c, Vector2(u1, 1.0))
 	st.generate_normals()
 	var road_mesh := st.commit()
 	var road := MeshInstance3D.new()
