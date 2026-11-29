@@ -249,7 +249,7 @@ func _add_hill(pos: Vector3, size: Vector3) -> void:
 	hill.mesh = sphere
 	hill.position = pos
 	hill.scale = size
-	hill.material_override = _winter_surface_material(0.035)
+	hill.material_override = _winter_gravel_material(0.045)
 	add_child(hill)
 	var hill_body := StaticBody3D.new()
 	var hill_shape := CollisionShape3D.new()
