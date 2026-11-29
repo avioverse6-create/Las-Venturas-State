@@ -84,9 +84,12 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target.z, acceleration * delta)
 
+	var jump_pressed := false
+	if hud and hud.has_method("consume_jump_request"):
+		jump_pressed = hud.consume_jump_request()
 	if not is_on_floor():
 		velocity.y -= gravity * delta
-	elif hud and hud.has_method("consume_jump_request") and hud.consume_jump_request():
+	elif jump_pressed:
 		velocity.y = jump_velocity
 	else:
 		velocity.y = -0.15
