@@ -9,6 +9,7 @@ extends CharacterBody3D
 
 var hud: Node
 var visual_root: Node3D
+var camera_pivot: Node3D
 var animation_player: AnimationPlayer
 var animation_names := {"idle": "", "walk": "", "run": "", "jump": ""}
 var current_animation := ""
@@ -152,18 +153,24 @@ func _build_temporary_visual() -> void:
 	visual_root.add_child(head)
 
 func _build_camera() -> void:
-	var pivot := Node3D.new()
-	pivot.name = "CameraPivot"
-	pivot.position = Vector3(0, 1.55, 0)
-	add_child(pivot)
+	camera_pivot = Node3D.new()
+	camera_pivot.name = "CameraPivot"
+	camera_pivot.position = Vector3(0, 1.55, 0)
+	add_child(camera_pivot)
 	var camera := Camera3D.new()
 	camera.position = Vector3(0, 2.0, 6.2)
 	camera.rotation_degrees.x = -12.0
 	camera.current = true
 	camera.fov = 70.0
-	pivot.add_child(camera)
+	camera_pivot.add_child(camera)
 
 func _physics_process(delta: float) -> void:
+	if hud and hud.has_method("consume_look_delta"):
+		var look: Vector2 = hud.consume_look_delta()
+		rotation.y -= look.x * 0.006
+		if camera_pivot:
+			camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - look.y * 0.004, deg_to_rad(-38.0), deg_to_rad(28.0))
+
 	var move := Vector2.ZERO
 	if hud and hud.has_method("get_move_vector"):
 		move = hud.get_move_vector()
