@@ -1,0 +1,46 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "export_presets.cfg"
+      - ".github/workflows/build-android.yml"
+      - "project.godot"
+      - "scenes/**"
+      - "scripts/**"
+      - "assets/**"
+
+permissions:
+  contents: read
+
+jobs:
+  export-apk:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Import assets and validate project
+        run: godot --headless --editor --path . --quit
+
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/LasVenturasState-debug.apk
+
+      - name: Verify APK
+        run: |
+          test -s build/LasVenturasState-debug.apk
+          file build/LasVenturasState-debug.apk
+          ls -lh build/LasVenturasState-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LasVenturasState-Android-APK
+          path: build/LasVenturasState-debug.apk
+          if-no-files-found: error
+          retention-days: 14
