@@ -41,6 +41,13 @@ jobs:
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          echo "=== SDK installed packages ==="
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --list_installed || true
+          echo "=== SDK directories ==="
+          find "$ANDROID_HOME" -maxdepth 3 -type d | sort | head -100
+          echo "=== Build tools package ==="
+          ls -la "$ANDROID_HOME/build-tools" || true
+          ls -la "$ANDROID_HOME/platforms" || true
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_HOME" "$ANDROID_HOME" > "$HOME/.config/godot/editor_settings-4.tres"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           echo "JAVA_HOME=$JAVA_HOME"
@@ -53,7 +60,7 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/LasVenturasState-debug.apk
+          godot --headless --verbose --path . --export-debug "Android" build/LasVenturasState-debug.apk
 
       - name: Verify APK
         run: |
