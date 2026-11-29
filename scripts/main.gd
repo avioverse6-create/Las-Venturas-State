@@ -263,6 +263,15 @@ func _add_pine(pos: Vector3, scale_value: float) -> void:
 	bark.albedo_color = Color("#5c5148")
 	trunk.material_override = bark
 	add_child(trunk)
+	var trunk_body := StaticBody3D.new()
+	var trunk_collision := CollisionShape3D.new()
+	var trunk_shape := CylinderShape3D.new()
+	trunk_shape.radius = 0.22 * scale_value
+	trunk_shape.height = 2.1 * scale_value
+	trunk_collision.shape = trunk_shape
+	trunk_collision.position = trunk.position
+	trunk_body.add_child(trunk_collision)
+	add_child(trunk_body)
 	for tier in range(3):
 		var crown := MeshInstance3D.new()
 		var cone := CylinderMesh.new()
