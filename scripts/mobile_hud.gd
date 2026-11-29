@@ -4,6 +4,10 @@ var move_vector := Vector2.ZERO
 var joystick_active := false
 var joystick_touch := -1
 var joystick: Control
+var look_area: Control
+var look_touch := -1
+var look_active := false
+var look_delta := Vector2.ZERO
 var money_label: Label
 var health_fill: ColorRect
 var armor_fill: ColorRect
@@ -121,6 +125,26 @@ func is_sprint_active() -> bool:
 func _layout_hud() -> void:
 	if joystick:
 		joystick.queue_redraw()
+
+func _on_look_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed and look_touch == -1:
+			look_touch = event.index
+			look_active = true
+		elif not event.pressed and event.index == look_touch:
+			look_touch = -1
+			look_active = false
+	elif event is InputEventScreenDrag and event.index == look_touch:
+		look_delta += event.relative
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		look_active = event.pressed
+	elif event is InputEventMouseMotion and look_active:
+		look_delta += event.relative
+
+func consume_look_delta() -> Vector2:
+	var result := look_delta
+	look_delta = Vector2.ZERO
+	return result
 
 func _panel_style() -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
