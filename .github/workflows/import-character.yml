@@ -1,4 +1,4 @@
-name: Import CC0 winter-game character asset
+name: Import CC0 winter-game character and animations
 
 on:
   push:
@@ -17,11 +17,11 @@ jobs:
         with:
           persist-credentials: true
 
-      - name: Download CC0 humanoid model
+      - name: Download CC0 humanoid model and animation pack
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/kinemiq assets/characters
+          mkdir -p /tmp/kinemiq assets/characters/animations
           curl -L --fail --retry 3 \
             "https://github.com/Kinemiq/free-game-animations/releases/download/v1.0/KinemIQ_Free_Animations_CC0_GLB.zip" \
             -o /tmp/kinemiq/animations.zip
@@ -33,19 +33,22 @@ jobs:
             exit 1
           fi
           cp "$MODEL" assets/characters/player.glb
-          echo "Imported: $MODEL"
-          ls -lh assets/characters/player.glb
+          find /tmp/kinemiq/extracted -type f -iname '*.glb' ! -iname '*mannequin*' -exec cp {} assets/characters/animations/ \;
+          echo "Imported model: $MODEL"
+          echo "Imported animation GLBs:"
+          find assets/characters/animations -maxdepth 1 -type f -printf '%f %k KB\n' | sort
+          test "$(find assets/characters/animations -maxdepth 1 -type f -iname '*.glb' | wc -l)" -gt 0
 
-      - name: Commit imported model
+      - name: Commit imported model and animations
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/characters/player.glb
+          git add assets/characters/player.glb assets/characters/animations
           if git diff --cached --quiet; then
-            echo "Character model is already up to date."
+            echo "Character model and animations are already up to date."
             exit 0
           fi
-          git commit -m "Import CC0 humanoid character model"
+          git commit -m "Import CC0 character movement animations"
           git push
