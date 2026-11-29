@@ -40,7 +40,15 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME" -type f -name sdkmanager -print -quit)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          # The base CI image contains a broken, partial 33.0.2 directory.
+          # Remove it and force sdkmanager to unpack a clean SDK package.
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --uninstall "build-tools;33.0.2" || true
+          rm -rf "$ANDROID_HOME/build-tools/33.0.2"
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          test -x "$ANDROID_HOME/build-tools/33.0.2/aapt"
+          test -x "$ANDROID_HOME/build-tools/33.0.2/aapt2"
+          test -x "$ANDROID_HOME/build-tools/33.0.2/zipalign"
+          test -x "$ANDROID_HOME/build-tools/33.0.2/apksigner"
           echo "=== SDK installed packages ==="
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --list_installed || true
           echo "=== SDK directories ==="
