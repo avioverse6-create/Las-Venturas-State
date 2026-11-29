@@ -12,6 +12,7 @@ var visual_root: Node3D
 var animation_player: AnimationPlayer
 var animation_names := {"idle": "", "walk": "", "run": "", "jump": ""}
 var current_animation := ""
+var jump_animation_locked := false
 
 func _ready() -> void:
 	add_to_group("player")
@@ -42,6 +43,8 @@ func _build_character() -> void:
 			animation_player = _find_animation_player(model)
 			if animation_player:
 				_map_animations()
+				_load_external_animations()
+				_play_animation("idle")
 			return
 
 	_build_temporary_visual()
@@ -59,15 +62,58 @@ func _map_animations() -> void:
 	if not animation_player:
 		return
 	for anim_name in animation_player.get_animation_list():
-		var key := anim_name.to_lower()
-		if animation_names["idle"] == "" and (key.contains("idle") or key.contains("stand")):
-			animation_names["idle"] = anim_name
+		var key := String(anim_name).to_lower()
+		if animation_names["idle"] == "" and (key.contains("idle") or key.contains("stand") or key.contains("mannequin")):
+			animation_names["idle"] = String(anim_name)
 		elif animation_names["walk"] == "" and key.contains("walk"):
-			animation_names["walk"] = anim_name
+			animation_names["walk"] = String(anim_name)
 		elif animation_names["run"] == "" and (key.contains("run") or key.contains("sprint")):
-			animation_names["run"] = anim_name
+			animation_names["run"] = String(anim_name)
 		elif animation_names["jump"] == "" and (key.contains("jump") or key.contains("takeoff")):
-			animation_names["jump"] = anim_name
+			animation_names["jump"] = String(anim_name)
+	if animation_names["idle"] == "" and not animation_player.get_animation_list().is_empty():
+		animation_names["idle"] = String(animation_player.get_animation_list()[0])
+
+func _load_external_animations() -> void:
+	var directory := DirAccess.open("res://assets/characters/animations")
+	if directory == null:
+		return
+	var target_library := animation_player.get_animation_library("")
+	if target_library == null:
+		target_library = AnimationLibrary.new()
+		animation_player.add_animation_library("", target_library)
+	directory.list_dir_begin()
+	var file_name := directory.get_next()
+	while file_name != "":
+		if not directory.current_is_dir() and file_name.to_lower().ends_with(".glb"):
+			var state := _animation_state_from_name(file_name.to_lower())
+			if state != "":
+				var packed := load("res://assets/characters/animations/" + file_name) as PackedScene
+				if packed:
+					var source_root := packed.instantiate()
+					var source_player := _find_animation_player(source_root)
+					if source_player:
+						var source_names := source_player.get_animation_list()
+						if not source_names.is_empty():
+							var source_animation := source_player.get_animation(source_names[0]).duplicate(true)
+							if target_library.has_animation(state):
+								target_library.remove_animation(state)
+							target_library.add_animation(state, source_animation)
+							animation_names[state] = state
+					source_root.free()
+		file_name = directory.get_next()
+	directory.list_dir_end()
+
+func _animation_state_from_name(file_name: String) -> String:
+	if file_name.contains("idle") or file_name.contains("stand"):
+		return "idle"
+	if file_name.contains("walk"):
+		return "walk"
+	if file_name.contains("run") or file_name.contains("sprint"):
+		return "run"
+	if file_name.contains("jump") or file_name.contains("takeoff"):
+		return "jump"
+	return ""
 
 func _play_animation(state: String) -> void:
 	if not animation_player:
@@ -134,7 +180,7 @@ func _physics_process(delta: float) -> void:
 	var forward := -global_transform.basis.z
 	var right := global_transform.basis.x
 	var direction := (right * move.x + forward * -move.y).normalized()
-	var sprinting := hud and hud.has_method("is_sprint_active") and hud.is_sprint_active()
+	var sprinting := hud != null and hud.has_method("is_sprint_active") and hud.is_sprint_active()
 	var active_speed := sprint_speed if sprinting else walk_speed
 	var target := direction * active_speed
 	velocity.x = move_toward(velocity.x, target.x, acceleration * delta)
